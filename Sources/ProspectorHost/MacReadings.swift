@@ -44,11 +44,19 @@ enum MacReadings {
         return status == noErr && device != kAudioObjectUnknown ? device : nil
     }
 
-    private static func read<T>(_ device: AudioObjectID, _ where_: AudioObjectPropertyAddress, _ empty: T) -> T? {
+    private static func read(_ device: AudioObjectID, _ where_: AudioObjectPropertyAddress, _ empty: Float32) -> Float32? {
         var where_ = where_
         guard AudioObjectHasProperty(device, &where_) else { return nil }
         var value = empty
-        var size = UInt32(MemoryLayout<T>.size)
+        var size = UInt32(MemoryLayout<Float32>.size)
+        return AudioObjectGetPropertyData(device, &where_, 0, nil, &size, &value) == noErr ? value : nil
+    }
+
+    private static func read(_ device: AudioObjectID, _ where_: AudioObjectPropertyAddress, _ empty: UInt32) -> UInt32? {
+        var where_ = where_
+        guard AudioObjectHasProperty(device, &where_) else { return nil }
+        var value = empty
+        var size = UInt32(MemoryLayout<UInt32>.size)
         return AudioObjectGetPropertyData(device, &where_, 0, nil, &size, &value) == noErr ? value : nil
     }
 

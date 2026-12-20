@@ -5,7 +5,7 @@ import Glibc
 #endif
 
 /// Where the lines go: the dongle's USB serial port, or for tests a file.
-public protocol FeedSink: AnyObject {
+public protocol FeedSink: AnyObject, Sendable {
     /// What it is connected to ("shared_dongle"), or nil when it isn't.
     var connected: String? { get }
     /// Looks for the dongle if not connected. Slow (up to a second and a
@@ -20,7 +20,7 @@ public protocol FeedSink: AnyObject {
 /// every build: opened, it greets with "keyboard-writer <shield>"; ours is
 /// a shield ending in "_dongle". Halves on USB have the port too: they are
 /// asked and let go.
-public final class DongleLink: FeedSink {
+public final class DongleLink: FeedSink, @unchecked Sendable {  // its state behind `lock`
     static let greeting = "keyboard-writer"
 
     private let lock = NSLock()
@@ -112,7 +112,7 @@ public final class DongleLink: FeedSink {
 }
 
 /// For tests and the smoke run: the lines appended to a file, never a port.
-public final class FileSink: FeedSink {
+public final class FileSink: FeedSink, @unchecked Sendable {  // its state behind `lock`
     private let url: URL
     private let lock = NSLock()
     private var open = false
